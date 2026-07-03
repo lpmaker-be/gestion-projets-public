@@ -11,10 +11,13 @@ DATA_DIR / ARCHIVE_DIR / HIST_FILE / SETTINGS_FILE sont rediriges vers
 un dossier temporaire pour chaque test qui en a besoin.
 """
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import http.client
 from pathlib import Path
@@ -279,6 +282,243 @@ class TestHttpServer(unittest.TestCase):
         data = json.loads(r.read())
         conn.close()
         self.assertFalse(any(p["id"] == "test-proj-1" for p in data["projects"]))
+
+
+# ============================================================
+# Tests d'integration HTTP etendus : archivage, taches, reorganisation,
+# parametres, historique/restauration, export Excel.
+# Port dedie (18743) different de TestHttpServer pour eviter tout conflit.
+# ============================================================
+class TestHttpServerExtended(unittest.TestCase):
+
+    PORT = 18743
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmpdir = tempfile.mkdtemp()
+        cls._orig_data_dir = server.DATA_DIR
+        cls._orig_archive_dir = server.ARCHIVE_DIR
+        cls._orig_hist_file = server.HIST_FILE
+        cls._orig_settings_file = server.SETTINGS_FILE
+        cls._orig_tuto_file = server.TUTO_FILE
+        cls._orig_allowed_origins = server.ALLOWED_ORIGINS
+
+        server.DATA_DIR = Path(cls.tmpdir) / "data"
+        server.ARCHIVE_DIR = Path(cls.tmpdir) / "archives"
+        server.HIST_FILE = Path(cls.tmpdir) / "historique.json"
+        server.SETTINGS_FILE = Path(cls.tmpdir) / "settings.json"
+        server.TUTO_FILE = Path(cls.tmpdir) / "tuto.txt"
+        server.ALLOWED_ORIGINS = {f"http://127.0.0.1:{cls.PORT}", f"http://localhost:{cls.PORT}"}
+
+        cls.httpd = server.http.server.HTTPServer(("127.0.0.1", cls.PORT), server.Handler)
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        server.DATA_DIR = cls._orig_data_dir
+        server.ARCHIVE_DIR = cls._orig_archive_dir
+        server.HIST_FILE = cls._orig_hist_file
+        server.SETTINGS_FILE = cls._orig_settings_file
+        server.TUTO_FILE = cls._orig_tuto_file
+        server.ALLOWED_ORIGINS = cls._orig_allowed_origins
+        shutil.rmtree(cls.tmpdir, ignore_errors=True)
+
+    def _conn(self):
+        return http.client.HTTPConnection("127.0.0.1", self.PORT, timeout=5)
+
+    def _create_project(self, pid, name="Projet Test"):
+        conn = self._conn()
+        conn.request("POST", "/api/projects", body=json.dumps({"id": pid, "name": name}),
+                     headers={"Content-Type": "application/json"})
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+
+    def test_creation_et_suppression_tache(self):
+        self._create_project("proj-taches")
+        conn = self._conn()
+        task = {"id": "t1", "name": "Ma tache", "done": False}
+        conn.request("POST", "/api/tasks", body=json.dumps({"projectId": "proj-taches", "task": task}),
+                     headers={"Content-Type": "application/json"})
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+
+        conn = self._conn()
+        conn.request("GET", "/api/data")
+        data = json.loads(self._conn_read(conn))
+        conn.close()
+        self.assertEqual(len(data["tasks"]["proj-taches"]), 1)
+        self.assertEqual(data["tasks"]["proj-taches"][0]["name"], "Ma tache")
+
+        conn = self._conn()
+        conn.request("DELETE", "/api/tasks?projectId=proj-taches&taskId=t1")
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+
+        conn = self._conn()
+        conn.request("GET", "/api/data")
+        data = json.loads(self._conn_read(conn))
+        conn.close()
+        self.assertEqual(len(data["tasks"]["proj-taches"]), 0)
+
+    def _conn_read(self, conn):
+        r = conn.getresponse()
+        return r.read()
+
+    def test_reorganisation_projets(self):
+        self._create_project("p-a", "A")
+        self._create_project("p-b", "B")
+        conn = self._conn()
+        conn.request("POST", "/api/projects/reorder", body=json.dumps({"ids": ["p-b", "p-a"]}),
+                     headers={"Content-Type": "application/json"})
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+
+        # load_data() relit toujours les projets par ordre alphabetique de
+        # dossier (c'est au client de trier par 'order' en mode manuel) :
+        # on verifie donc que le champ 'order' persiste bien la position
+        # choisie, pas l'ordre brut du tableau retourne par /api/data.
+        conn = self._conn()
+        conn.request("GET", "/api/data")
+        data = json.loads(self._conn_read(conn))
+        conn.close()
+        by_id = {p["id"]: p for p in data["projects"]}
+        self.assertEqual(by_id["p-b"]["order"], 0)
+        self.assertEqual(by_id["p-a"]["order"], 1)
+
+    def test_archivage_et_desarchivage(self):
+        self._create_project("proj-archive", "A Archiver")
+
+        conn = self._conn()
+        conn.request("POST", "/api/archive?projId=proj-archive")
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        result = json.loads(r.read())
+        conn.close()
+        self.assertTrue(result["ok"])
+        self.assertTrue((server.ARCHIVE_DIR / result["zip"]).exists())
+        self.assertFalse((server.DATA_DIR / "A Archiver").exists())
+
+        conn = self._conn()
+        conn.request("POST", "/api/unarchive?projId=proj-archive")
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+        self.assertTrue((server.DATA_DIR / "A Archiver").exists())
+
+    def test_parametres_settings(self):
+        conn = self._conn()
+        conn.request("POST", "/api/settings", body=json.dumps({"key": "ma_cle", "value": "ma_valeur"}),
+                     headers={"Content-Type": "application/json"})
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+
+        conn = self._conn()
+        conn.request("GET", "/api/settings?key=ma_cle")
+        result = json.loads(self._conn_read(conn))
+        conn.close()
+        self.assertEqual(result["value"], "ma_valeur")
+
+    def test_tutoriel_done_reset(self):
+        conn = self._conn()
+        conn.request("POST", "/api/tuto", body=json.dumps({"action": "done"}),
+                     headers={"Content-Type": "application/json"})
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        r.read()
+        conn.close()
+
+        conn = self._conn()
+        conn.request("GET", "/api/tuto")
+        result = json.loads(self._conn_read(conn))
+        conn.close()
+        self.assertTrue(result["done"])
+
+    def test_historique_snapshot_apres_sauvegarde(self):
+        self._create_project("proj-hist", "Historise-moi")
+        conn = self._conn()
+        conn.request("GET", "/api/history")
+        history = json.loads(self._conn_read(conn))
+        conn.close()
+        self.assertGreaterEqual(len(history), 1)
+        self.assertTrue(any(
+            any(p["id"] == "proj-hist" for p in snap["data"]["projects"])
+            for snap in history
+        ))
+
+    @unittest.skipUnless(server.EXCEL_OK, "openpyxl non installe")
+    def test_export_excel_genere_fichier_valide(self):
+        self._create_project("proj-excel", "Export Test")
+        conn = self._conn()
+        conn.request("GET", "/api/export-excel")
+        r = conn.getresponse()
+        self.assertEqual(r.status, 200)
+        content = r.read()
+        conn.close()
+        self.assertTrue(content.startswith(b"PK"))  # signature zip/xlsx valide
+
+
+# ============================================================
+# Test du endpoint /api/shutdown - dans un vrai sous-processus dedie
+# pour ne jamais risquer de terminer le process qui execute les tests.
+# ============================================================
+class TestShutdownEndpoint(unittest.TestCase):
+
+    def test_shutdown_arrete_le_process_proprement(self):
+        # Port dedie via GP_PORT : ce test ne doit JAMAIS toucher au port de
+        # production 8742, pour ne pas risquer d'eteindre une vraie instance
+        # de l'application en cours d'utilisation.
+        port = 18744
+        env = {**os.environ, "GP_PORT": str(port)}
+        proc = subprocess.Popen(
+            [sys.executable, str(Path(__file__).parent / "server.py")],
+            cwd=str(Path(__file__).parent),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=env
+        )
+        try:
+            deadline = time.time() + 10
+            ready = False
+            while time.time() < deadline:
+                try:
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+                    conn.request("GET", "/api/version")
+                    r = conn.getresponse()
+                    r.read()
+                    conn.close()
+                    ready = True
+                    break
+                except Exception:
+                    time.sleep(0.3)
+            if not ready:
+                self.fail("Le serveur de test (port dedie) n'a pas demarre a temps")
+
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("POST", "/api/shutdown", body="",
+                         headers={"Origin": f"http://127.0.0.1:{port}", "Content-Length": "0"})
+            r = conn.getresponse()
+            self.assertEqual(r.status, 200)
+            r.read()
+            conn.close()
+
+            ret = proc.wait(timeout=5)
+            self.assertEqual(ret, 0)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
 
 
 if __name__ == "__main__":

@@ -41,7 +41,10 @@ TUTO_FILE   = BASE_DIR / "tuto.txt"
 SETTINGS_FILE = BASE_DIR / "settings.json"
 MAX_VERSIONS = 5
 APP_VERSION  = "1.0.0"
-PORT         = 8742
+# Le port est configurable via la variable d'environnement GP_PORT
+# (utile pour les tests automatises, qui ne doivent jamais toucher au
+# port de production 8742). Usage normal : inchange, reste 8742.
+PORT         = int(os.environ.get("GP_PORT", 8742))
 
 # Origines autorisees a appeler l'API (protection CSRF locale : sans cette
 # verification, n'importe quelle page web ouverte dans le navigateur pourrait
@@ -433,7 +436,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             ids  = body.get("ids", [])
             d    = load_data()
             pmap = {p['id']: p for p in d['projects']}
-            d['projects'] = [pmap[i] for i in ids if i in pmap]
+            ordered = [pmap[i] for i in ids if i in pmap]
+            # Enregistre la position dans un champ 'order' : load_data() relit
+            # toujours les projets tries alphabetiquement par nom de dossier,
+            # donc sans ce champ l'ordre manuel serait perdu au rechargement.
+            for idx, p in enumerate(ordered):
+                p['order'] = idx
+            d['projects'] = ordered
             save_data(d)
             self._send_json({"ok": True}); return
         if parsed.path == "/api/files/upload":
