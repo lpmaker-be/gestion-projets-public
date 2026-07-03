@@ -1,7 +1,7 @@
 # Build artifacts
 build/
 dist/
-installer/
+installer/output/
 *.spec.bak
 
 # Python cache
