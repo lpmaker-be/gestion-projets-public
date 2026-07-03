@@ -65,6 +65,7 @@ const
 
 var
   PythonExePath: String;
+  NeedsPythonInstall: Boolean;
 
 // Detection robuste via le registre Windows (fiable, contrairement a "python
 // --version" qui peut etre piege par l'alias App Execution du Windows Store)
@@ -107,12 +108,10 @@ end;
 
 function InitializeSetup(): Boolean;
 var
-  DownloadedFile: String;
-  ResultCode: Integer;
   Answer: Integer;
-  Progress: TOutputProgressWizardPage;
 begin
   Result := True;
+  NeedsPythonInstall := False;
 
   PythonExePath := FindPython();
   if PythonExePath <> '' then
@@ -122,7 +121,8 @@ begin
     'Python n''est pas detecte sur cette machine.' + #13#10 +
     'Il est necessaire pour faire fonctionner Gestionnaire de Projets.' + #13#10#13#10 +
     'Voulez-vous que l''installateur telecharge et installe Python 3.11 maintenant ?' + #13#10#13#10 +
-    '(Une fenetre de progression s''affichera pendant l''operation, qui peut prendre 1 a 2 minutes.)',
+    '(Le telechargement et l''installation se feront apres le choix du dossier' + #13#10 +
+    'd''installation, avec une fenetre de progression -- ca peut prendre 1 a 2 minutes.)',
     mbConfirmation, MB_YESNO);
 
   if Answer <> IDYES then
@@ -134,9 +134,22 @@ begin
     Exit;
   end;
 
-  // Fenetre de progression visible : sans elle, le telechargement + installation
-  // de Python peut prendre 30 a 90 secondes sans aucun retour visuel, ce qui
-  // donne l'impression que l'installateur est plante.
+  NeedsPythonInstall := True;
+end;
+
+// Le telechargement/installation de Python se fait ici (pendant l'etape
+// d'installation, ssInstall) et non dans InitializeSetup(), car
+// CreateOutputProgressPage() a besoin que la fenetre de l'assistant existe
+// deja -- ce qui n'est pas encore le cas au moment d'InitializeSetup().
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  DownloadedFile: String;
+  ResultCode: Integer;
+  Progress: TOutputProgressWizardPage;
+begin
+  if (CurStep <> ssInstall) or (not NeedsPythonInstall) then
+    Exit;
+
   Progress := CreateOutputProgressPage('Installation de Python', 'Merci de patienter...');
   Progress.Show;
   try
@@ -149,8 +162,7 @@ begin
         'pas a celui attendu (verification d''integrite echouee).' + #13#10 +
         'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
         mbError, MB_OK);
-      Result := False;
-      Exit;
+      Abort;
     end;
 
     Progress.SetText('Installation de Python en cours (peut prendre une minute)...', '');
@@ -158,8 +170,7 @@ begin
        '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
     begin
       MsgBox('Impossible de lancer l''installateur Python.', mbError, MB_OK);
-      Result := False;
-      Exit;
+      Abort;
     end;
 
     if ResultCode <> 0 then
@@ -167,8 +178,7 @@ begin
       MsgBox('L''installation de Python a echoue (code ' + IntToStr(ResultCode) + ').' + #13#10 +
         'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
         mbError, MB_OK);
-      Result := False;
-      Exit;
+      Abort;
     end;
 
     Progress.SetText('Verification de l''installation...', '');
@@ -185,6 +195,6 @@ begin
     MsgBox('Python vient d''etre installe mais n''est toujours pas detecte.' + #13#10 +
       'Relancez cet installateur ; si le probleme persiste, installez Python manuellement.',
       mbInformation, MB_OK);
-    Result := False;
+    Abort;
   end;
 end;
