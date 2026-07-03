@@ -176,8 +176,12 @@ begin
       Abort;
     end;
 
-    DownloadProgressPage.SetProgress(100, 100);
-    DownloadProgressPage.SetText('Installation de Python en cours (peut prendre une minute)...', '');
+    // Barre indeterminee (animation va-et-vient) pendant l'installation :
+    // on ne connait pas sa progression reelle, une barre figee a 100%
+    // donnerait a tort l'impression que l'installateur est plante.
+    DownloadProgressPage.ProgressBar.Style := npbstMarquee;
+    DownloadProgressPage.SetText('Installation de Python en cours (peut prendre une minute)...',
+      'Une invite Windows peut apparaitre en arriere-plan (icone clignotante dans la barre des taches) : cliquez dessus pour autoriser l''installation.');
     if not Exec(DownloadedFile, '/quiet InstallAllUsers=0 PrependPath=1 Include_test=0',
        '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
     begin
