@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GP — Gestionnaire de Projets pour Makers</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230073ea'/><text x='50%25' y='55%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='14' fill='white'>GP</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0b0e; --surface: #12141a; --surface2: #1a1d26;
+            --border: #252830; --text: #e8e9ed; --text2: #8b8fa3;
+            --accent: #3b82f6; --accent2: #60a5fa;
+            --green: #22c55e; --orange: #f59e0b; --red: #ef4444; --purple: #a78bfa;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+        nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 16px 40px; display: flex; align-items: center; gap: 32px; background: rgba(10,11,14,.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,.04); }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+        .nav-logo-mark { width: 34px; height: 34px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff; }
+        .nav-logo-text { font-family: 'Instrument Serif', serif; font-size: 20px; }
+        .nav-links { display: flex; gap: 24px; margin-left: auto; }
+        .nav-links a { color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+        .nav-links a:hover { color: var(--text); }
+        .nav-cta { background: var(--accent); color: #fff !important; padding: 8px 20px; border-radius: 8px; font-weight: 600; transition: background .2s, transform .15s; }
+        .nav-cta:hover { background: #2563eb; transform: translateY(-1px); }
+
+        .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 80px; position: relative; }
+        .hero::before { content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; background: radial-gradient(ellipse, rgba(59,130,246,.12) 0%, transparent 70%); pointer-events: none; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); padding: 6px 16px; border-radius: 999px; font-size: 13px; color: var(--text2); margin-bottom: 32px; animation: fadeUp .6s ease both; }
+        .hero-badge span { color: var(--green); font-weight: 600; }
+        .hero h1 { font-family: 'Instrument Serif', serif; font-size: clamp(42px, 7vw, 80px); line-height: 1.05; font-weight: 400; max-width: 800px; margin-bottom: 24px; animation: fadeUp .6s ease .1s both; }
+        .hero h1 em { font-style: italic; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-sub { font-size: 18px; color: var(--text2); max-width: 540px; line-height: 1.7; margin-bottom: 40px; animation: fadeUp .6s ease .2s both; }
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; animation: fadeUp .6s ease .3s both; }
+        .btn-primary { background: var(--accent); color: #fff; padding: 14px 32px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s; box-shadow: 0 4px 24px rgba(59,130,246,.25); }
+        .btn-primary:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(59,130,246,.35); }
+        .btn-secondary { background: var(--surface2); color: var(--text); padding: 14px 32px; border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; border: 1px solid var(--border); transition: background .2s, border-color .2s; }
+        .btn-secondary:hover { background: var(--surface); border-color: var(--text2); }
+
+        .screenshot { max-width: 1100px; margin: -20px auto 0; padding: 0 24px; animation: fadeUp .8s ease .4s both; }
+        .screenshot-frame { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.03); }
+        .screenshot-bar { padding: 12px 16px; display: flex; gap: 8px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+        .screenshot-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .screenshot-img { width: 100%; background: linear-gradient(180deg, #1a1d26, #0a0b0e); min-height: 400px; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .screenshot-mock { width: 100%; max-width: 1000px; display: grid; grid-template-columns: 200px 1fr; background: var(--surface2); border-radius: 8px; overflow: hidden; min-height: 340px; border: 1px solid var(--border); }
+        .mock-sidebar { background: #1a2332; padding: 16px; border-right: 1px solid var(--border); }
+        .mock-sb-logo { width: 28px; height: 28px; background: var(--accent); border-radius: 6px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+        .mock-sb-item { padding: 8px 10px; border-radius: 6px; font-size: 12px; color: var(--text2); margin-bottom: 3px; }
+        .mock-sb-item.active { background: rgba(59,130,246,.15); color: var(--accent2); }
+        .mock-main { padding: 16px 20px; }
+        .mock-topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+        .mock-topbar-title { font-weight: 600; font-size: 14px; }
+        .mock-topbar-pills { display: flex; gap: 6px; margin-left: auto; }
+        .mock-pill { padding: 3px 10px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+        .mock-row { display: grid; grid-template-columns: 24px 1fr 70px 70px 80px; gap: 8px; align-items: center; padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.03); font-size: 12px; }
+        .mock-chk { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--border); }
+        .mock-chk.done { background: var(--green); border-color: var(--green); }
+
+        .features { padding: 120px 24px; max-width: 1100px; margin: 0 auto; }
+        .section-label { display: inline-block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 12px; }
+        .section-title { font-family: 'Instrument Serif', serif; font-size: clamp(32px, 4vw, 48px); line-height: 1.15; margin-bottom: 16px; }
+        .section-sub { font-size: 16px; color: var(--text2); max-width: 500px; line-height: 1.7; margin-bottom: 60px; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; transition: border-color .3s, transform .2s; }
+        .feature-card:hover { border-color: rgba(59,130,246,.3); transform: translateY(-4px); }
+        .feature-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px; }
+        .feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .feature-card p { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+        .views { padding: 100px 24px; max-width: 1100px; margin: 0 auto; }
+        .views-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+        .view-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px 16px; text-align: center; transition: border-color .3s, transform .2s; }
+        .view-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .view-card .view-emoji { font-size: 28px; margin-bottom: 10px; display: block; }
+        .view-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .view-card p { font-size: 11px; color: var(--text2); }
+
+        .makers { padding: 100px 24px; background: linear-gradient(180deg, transparent, rgba(59,130,246,.03), transparent); }
+        .makers-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .makers-list { list-style: none; }
+        .makers-list li { padding: 16px 0; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 14px; font-size: 14px; color: var(--text2); line-height: 1.6; }
+        .makers-list li .ml-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; background: var(--surface2); border: 1px solid var(--border); }
+        .makers-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+        .stats { padding: 80px 24px; max-width: 900px; margin: 0 auto; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+        .stat-num { font-family: 'Instrument Serif', serif; font-size: 42px; color: var(--accent2); margin-bottom: 4px; }
+        .stat-label { font-size: 13px; color: var(--text2); }
+
+        .cta { padding: 100px 24px; text-align: center; }
+        .cta-box { max-width: 700px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 60px 40px; position: relative; overflow: hidden; }
+        .cta-box::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 500px; height: 300px; background: radial-gradient(ellipse, rgba(59,130,246,.1) 0%, transparent 70%); }
+        .cta-box h2 { font-family: 'Instrument Serif', serif; font-size: 36px; margin-bottom: 16px; position: relative; }
+        .cta-box p { color: var(--text2); font-size: 15px; margin-bottom: 32px; max-width: 440px; margin-left: auto; margin-right: auto; position: relative; }
+
+        footer { padding: 32px 40px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text2); }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            nav { padding: 12px 20px; gap: 16px; }
+            .nav-links { display: none; }
+            .hero { padding: 100px 20px 60px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .views-grid { grid-template-columns: repeat(2, 1fr); }
+            .makers-inner { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .screenshot-mock { grid-template-columns: 1fr; }
+            .mock-sidebar { display: none; }
+        }
+
+        /* Classes extraites des styles inline */
+        .screenshot-dot-red    { background: #ff5f57; }
+        .screenshot-dot-yellow { background: #febc2e; }
+        .screenshot-dot-green  { background: #28c840; }
+
+        .mock-sidebar-divider { margin-top: 20px; border-top: 1px solid rgba(255,255,255,.06); padding-top: 12px; }
+        .mock-sidebar-label   { font-size: 10px; color: rgba(255,255,255,.25); }
+        .mock-sidebar-count   { float: right; opacity: .5; }
+
+        .mock-pill-blue   { background: rgba(59,130,246,.15); color: #60a5fa; }
+        .mock-pill-red    { background: rgba(239,68,68,.15);  color: #f87171; }
+        .mock-pill-green  { background: rgba(34,197,94,.15);  color: #4ade80; }
+        .mock-pill-orange { background: rgba(245,158,11,.15); color: #fbbf24; }
+
+        .mock-row-header { font-weight: 600; color: var(--text2); font-size: 11px; border-bottom: 2px solid var(--border); }
+        .mock-cell-muted { color: var(--text2); }
+        .mock-cell-green { color: var(--green); }
+
+        .feature-icon-blue   { background: rgba(59,130,246,.1); }
+        .feature-icon-purple { background: rgba(168,85,247,.1); }
+        .feature-icon-green  { background: rgba(34,197,94,.1); }
+        .feature-icon-red    { background: rgba(239,68,68,.1); }
+        .feature-icon-amber  { background: rgba(245,158,11,.1); }
+        .feature-icon-cyan   { background: rgba(6,182,212,.1); }
+        .feature-icon-violet { background: rgba(139,92,246,.1); }
+        .feature-icon-pink   { background: rgba(236,72,153,.1); }
+        .feature-icon-teal   { background: rgba(20,184,166,.1); }
+
+        .em-serif-accent { font-family: 'Instrument Serif', serif; color: var(--accent2); }
+        .mb-0 { margin-bottom: 0; }
+        .btn-relative { position: relative; }
+        .footer-brand { font-family: 'Instrument Serif', serif; font-size: 16px; color: var(--text); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#" class="nav-logo">
+        <div class="nav-logo-mark">GP</div>
+        <span class="nav-logo-text">Gestionnaire de Projets</span>
+    </a>
+    <div class="nav-links">
+        <a href="#fonctionnalites">Fonctionnalites</a>
+        <a href="#vues">Vues</a>
+        <a href="#makers">Pour les Makers</a>
+        <a href="#telecharger" class="nav-cta">Telecharger</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-badge"><span>&#9889;</span> Version 2026 &mdash; 100% local, 100% gratuit</div>
+    <h1>Gerez vos projets<br>comme un <em>vrai Maker</em></h1>
+    <p class="hero-sub">Un gestionnaire de projets local pense pour les createurs : Arduino, Raspberry Pi, impression 3D, electronique. Vos donnees restent chez vous.</p>
+    <div class="hero-actions">
+        <a href="#telecharger" class="btn-primary">&#11015; Telecharger gratuitement</a>
+        <a href="#fonctionnalites" class="btn-secondary">Decouvrir les fonctionnalites</a>
+    </div>
+</section>
+
+<div class="screenshot">
+    <div class="screenshot-frame">
+        <div class="screenshot-bar">
+            <div class="screenshot-dot screenshot-dot-red"></div>
+            <div class="screenshot-dot screenshot-dot-yellow"></div>
+            <div class="screenshot-dot screenshot-dot-green"></div>
+        </div>
+        <div class="screenshot-img">
+            <div class="screenshot-mock">
+                <div class="mock-sidebar">
+                    <div class="mock-sb-logo">GP</div>
+                    <div class="mock-sb-item active">&#128202; Tableau</div>
+                    <div class="mock-sb-item">&#128203; Kanban</div>
+                    <div class="mock-sb-item">&#128197; Calendrier</div>
+                    <div class="mock-sb-item">&#128200; Timeline</div>
+                    <div class="mock-sb-item">&#128202; Dashboard</div>
+                    <div class="mock-sidebar-divider">
+                        <div class="mock-sb-item mock-sidebar-label">STATUTS</div>
+                        <div class="mock-sb-item">&#128309; Projets <span class="mock-sidebar-count">2</span></div>
+                        <div class="mock-sb-item">&#128992; En cours <span class="mock-sidebar-count">1</span></div>
+                        <div class="mock-sb-item">&#128994; Termines <span class="mock-sidebar-count">0</span></div>
+                    </div>
+                </div>
+                <div class="mock-main">
+                    <div class="mock-topbar">
+                        <span class="mock-topbar-title">Bras robotique 5 axes</span>
+                        <div class="mock-topbar-pills">
+                            <span class="mock-pill mock-pill-blue">En cours</span>
+                            <span class="mock-pill mock-pill-red">Haute</span>
+                        </div>
+                    </div>
+                    <div class="mock-row mock-row-header">
+                        <div></div><div>TACHE</div><div>STATUT</div><div>TEMPS</div><div>PASSE</div>
+                    </div>
+                    <div class="mock-row">
+                        <div class="mock-chk done"></div><div>Imprimer la base P1</div>
+                        <div><span class="mock-pill mock-pill-green">Termine</span></div>
+                        <div class="mock-cell-muted">2h 15min</div><div class="mock-cell-green">2h 30</div>
+                    </div>
+                    <div class="mock-row">
+                        <div class="mock-chk"></div><div>Assembler articulation P3</div>
+                        <div><span class="mock-pill mock-pill-blue">En cours</span></div>
+                        <div class="mock-cell-muted">1h 00min</div><div class="mock-cell-green">45min</div>
+                    </div>
+                    <div class="mock-row">
+                        <div class="mock-chk"></div><div>Cabler PCA9685 + servos</div>
+                        <div><span class="mock-pill mock-pill-orange">A faire</span></div>
+                        <div class="mock-cell-muted">&mdash;</div><div class="mock-cell-muted">&mdash;</div>
+                    </div>
+                    <div class="mock-row">
+                        <div class="mock-chk"></div><div>Programmer firmware Arduino</div>
+                        <div><span class="mock-pill mock-pill-orange">A faire</span></div>
+                        <div class="mock-cell-muted">&mdash;</div><div class="mock-cell-muted">&mdash;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="features reveal" id="fonctionnalites">
+    <div class="section-label">Fonctionnalites</div>
+    <h2 class="section-title">Tout ce dont un Maker a besoin</h2>
+    <p class="section-sub">Organise, planifie et suivi tes projets Arduino, impression 3D, electronique et logiciel en un seul endroit.</p>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-blue">&#128203;</div>
+            <h3>Projets &amp; Taches</h3>
+            <p>Cree des projets avec taches, sous-taches sur 2 niveaux, priorites, deadlines, tags et budget.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-purple">&#128336;</div>
+            <h3>Suivi du temps</h3>
+            <p>Saisie heures/minutes directement dans le tableau. Total automatique par tache et par projet.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-green">&#128193;</div>
+            <h3>Fichiers par projet</h3>
+            <p>Stocke tes fichiers STL, profils Cura, images et docs directement dans le projet. Drag &amp; drop avec tri automatique.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-red">&#128295;</div>
+            <h3>Liste de composants</h3>
+            <p>Gere tes composants : nom, quantite, fournisseur, prix, lien URL. Total calcule automatiquement.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-amber">&#9889;</div>
+            <h3>Diagnostic intelligent</h3>
+            <p>Detecte les incoherences : taches en retard, budget depasse, estimations depassees. Clic pour corriger.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-cyan">&#128451;</div>
+            <h3>Archivage ZIP</h3>
+            <p>Archive tes projets termines en ZIP. Restaure ou supprime en un clic. Tout est conserve.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-violet">&#128221;</div>
+            <h3>Notes flottantes</h3>
+            <p>Panneau de notes deplacable et redimensionnable. Notes globales ou par projet, ideal pour traquer les bugs.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-pink">&#127912;</div>
+            <h3>7 themes + mode sombre</h3>
+            <p>Personnalise l'interface avec 7 couleurs et le mode sombre. Tout est sauvegarde.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon feature-icon-teal">&#128190;</div>
+            <h3>100% local &amp; hors-ligne</h3>
+            <p>Aucun compte, aucun cloud. Tes donnees restent sur ton PC. Fonctionne meme sans internet.</p>
+        </div>
+    </div>
+</section>
+
+<section class="views reveal" id="vues">
+    <div class="section-label">5 vues</div>
+    <h2 class="section-title">Ton projet, sous tous les angles</h2>
+    <p class="section-sub">Passe d'une vue a l'autre en un clic. Chaque vue offre une perspective unique.</p>
+    <div class="views-grid">
+        <div class="view-card"><span class="view-emoji">&#128203;</span><h4>Tableau</h4><p>Vue complete avec colonnes et details</p></div>
+        <div class="view-card"><span class="view-emoji">&#128193;</span><h4>Kanban</h4><p>Colonnes glisser-deposer par statut</p></div>
+        <div class="view-card"><span class="view-emoji">&#128197;</span><h4>Calendrier</h4><p>Vue mensuelle avec deadlines</p></div>
+        <div class="view-card"><span class="view-emoji">&#128200;</span><h4>Timeline</h4><p>Diagramme de Gantt interactif</p></div>
+        <div class="view-card"><span class="view-emoji">&#128202;</span><h4>Dashboard</h4><p>Statistiques et graphiques</p></div>
+    </div>
+</section>
+
+<section class="makers reveal" id="makers">
+    <div class="makers-inner">
+        <div>
+            <div class="section-label">Concu pour les Makers</div>
+            <h2 class="section-title">Pas un outil generique.<br>Un outil <em class="em-serif-accent">pour toi</em>.</h2>
+            <p class="section-sub mb-0">GP est ne d'un besoin reel : organiser des projets Arduino, gerer des fichiers STL, suivre des impressions 3D et budgeter des composants electroniques.</p>
+        </div>
+        <ul class="makers-list">
+            <li><div class="ml-icon">&#128684;</div><div><strong>Impression 3D</strong>Stocke tes STL, profils Cura et photos du resultat dans chaque projet.</div></li>
+            <li><div class="ml-icon">&#9889;</div><div><strong>Arduino &amp; Raspberry Pi</strong>Schema de cablage, liste de composants avec liens fournisseurs et budget.</div></li>
+            <li><div class="ml-icon">&#128200;</div><div><strong>Suivi precis</strong>Temps reel par tache et sous-tache. Compare estimation vs temps passe.</div></li>
+            <li><div class="ml-icon">&#128274;</div><div><strong>Vie privee</strong>Aucune donnee ne quitte ton PC. Pas de compte, pas de tracking, pas de cloud.</div></li>
+        </ul>
+    </div>
+</section>
+
+<section class="stats reveal">
+    <div class="stats-grid">
+        <div><div class="stat-num">158</div><div class="stat-label">Fonctions</div></div>
+        <div><div class="stat-num">5</div><div class="stat-label">Vues</div></div>
+        <div><div class="stat-num">15</div><div class="stat-label">Routes API</div></div>
+        <div><div class="stat-num">0</div><div class="stat-label">Donnees collectees</div></div>
+    </div>
+</section>
+
+<section class="cta reveal" id="telecharger">
+    <div class="cta-box">
+        <h2>Pret a organiser tes projets ?</h2>
+        <p>Telecharge GP gratuitement. Aucune installation complexe, aucun compte requis. Lance et commence.</p>
+        <a href="#" class="btn-primary btn-relative">&#11015; Telecharger pour Windows</a>
+    </div>
+</section>
+
+<footer>
+    <div>
+        <span class="footer-brand">GP</span>
+        &nbsp;&mdash;&nbsp; Fait avec &#10084; par Philippe (lpmaker-be) &mdash; 2026
+    </div>
+    <div><a href="https://github.com/lpmaker-be/gestion-projets" target="_blank">GitHub</a></div>
+</footer>
+
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

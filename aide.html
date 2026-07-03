@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aide — GP Gestionnaire de Projets v1.0.0</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f9;--white:#fff;--border:#e4e6ee;--text:#1a1d2e;--text2:#5c607a;--text3:#a0a4bb;--accent:#0073ea;--accent-light:#e8f2ff;--green:#00c875;--green-light:#e6faf1;--orange:#fdab3d;--orange-light:#fff6e3;--red:#e2445c;--red-light:#fdf0f2;--sidebar:#1f2d3d;--purple:#6e3cbc;--purple-light:#f0ebfa}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Figtree,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* HEADER */
+.header{background:var(--sidebar);color:#fff;padding:24px 40px;display:flex;align-items:center;gap:16px}
+.logo{width:44px;height:44px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+.header-info h1{font-size:21px;font-weight:700}
+.header-info p{font-size:12px;color:rgba(255,255,255,.45);margin-top:3px}
+.header-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.version-tag{font-size:11px;color:rgba(255,255,255,.3);background:rgba(255,255,255,.07);border-radius:4px;padding:3px 10px}
+
+/* NAV */
+.nav{background:var(--white);border-bottom:2px solid var(--border);padding:0 40px;display:flex;gap:2px;overflow-x:auto;position:sticky;top:0;z-index:100}
+.nav a{padding:12px 14px;font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;text-transform:uppercase;letter-spacing:.3px;transition:color .15s,border-color .15s}
+.nav a:hover{color:var(--text)}
+.nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* LAYOUT */
+.container{max-width:980px;margin:0 auto;padding:36px 24px}
+.section{margin-bottom:56px;scroll-margin-top:60px}
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sec-title{font-size:21px;font-weight:700}
+.sec-desc{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.7;max-width:700px}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+.cards.two{grid-template-columns:1fr 1fr}
+.cards.three{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:18px;transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card-body{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* FEATURE LIST */
+.flist{list-style:none}
+.flist li{padding:7px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text2);line-height:1.5}
+.flist li:last-child{border-bottom:none}
+.flist li .ic{flex-shrink:0;font-size:15px;margin-top:1px;width:22px;text-align:center}
+.flist strong{color:var(--text)}
+
+/* BADGES / PILLS */
+kbd{background:var(--bg);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:2px 8px;font-size:11px;font-family:monospace;color:var(--text)}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:700;margin-left:4px}
+.badge-blue{background:var(--accent-light);color:var(--accent)}
+.badge-green{background:var(--green-light);color:#00854d}
+.badge-orange{background:var(--orange-light);color:#c87a00}
+.new-tag{display:inline-flex;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:5px;letter-spacing:.3px;text-transform:uppercase;vertical-align:middle}
+
+/* CALLOUTS */
+.callout{display:flex;gap:12px;padding:13px 15px;border-radius:8px;margin:14px 0;font-size:13px;line-height:1.6}
+.callout .ci{font-size:17px;flex-shrink:0;margin-top:1px}
+.callout p{color:var(--text2)}
+.callout p strong{color:var(--text)}
+.callout-blue{background:var(--accent-light);border-left:3px solid var(--accent)}
+.callout-green{background:var(--green-light);border-left:3px solid var(--green)}
+.callout-orange{background:var(--orange-light);border-left:3px solid var(--orange)}
+.callout-red{background:var(--red-light);border-left:3px solid var(--red)}
+
+/* TABLE */
+.tbl{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.tbl table{width:100%;border-collapse:collapse}
+.tbl th{background:var(--bg);padding:9px 15px;text-align:left;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
+.tbl td{padding:10px 15px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fafbff}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
+.step-title{font-weight:600;font-size:13px;margin-bottom:2px}
+.step-desc{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* STATUS PILLS */
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:5px;font-size:11px;font-weight:700;gap:5px}
+.pill-gray{background:#f0f0f0;color:#555}
+.pill-blue{background:var(--accent-light);color:var(--accent)}
+.pill-green{background:var(--green-light);color:#00854d}
+.pill-orange{background:var(--orange-light);color:#c87a00}
+.pill-red{background:var(--red-light);color:var(--red)}
+
+/* FOOTER */
+.footer{background:var(--white);border-top:1px solid var(--border);padding:18px 40px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:32px}
+.footer a{color:var(--accent);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+
+@media(max-width:768px){.header{padding:18px 20px}.nav{padding:0 16px}.container{padding:20px 14px}.cards.two,.cards.three{grid-template-columns:1fr}}
+
+/* Classes extraites des styles inline */
+.sec-icon-blue{background:#e8f2ff}
+.sec-icon-purple{background:#f0ebfa}
+.sec-icon-green{background:#e6faf1}
+.sec-icon-orange{background:#fff6e3}
+.sec-icon-yellow{background:#fff3cd}
+.mt-18{margin-top:18px}
+.mt-12{margin-top:12px}
+.mt-16{margin-top:16px}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.card-diag-red{border-top:3px solid var(--red)}
+.card-diag-orange{border-top:3px solid var(--orange)}
+.card-diag-blue{border-top:3px solid var(--accent)}
+.card-title-red{color:var(--red)}
+.card-title-orange{color:#c87a00}
+.card-title-blue{color:var(--accent)}
+.th-w120{width:120px}
+.td-muted{color:var(--text2)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">GP</div>
+  <div class="header-info">
+    <h1>Gestionnaire de Projets</h1>
+    <p>Documentation complète pour Makers — Arduino, Raspberry Pi, Impression 3D</p>
+  </div>
+  <div class="header-right">
+    <div class="version-tag">v1.0.0</div>
+  </div>
+</div>
+
+<div class="nav">
+  <a href="#demarrage">Démarrage</a>
+  <a href="#interface">Interface</a>
+  <a href="#vues">Vues</a>
+  <a href="#projets">Projets</a>
+  <a href="#taches">Tâches</a>
+  <a href="#fichiers">Fichiers</a>
+  <a href="#composants">Composants</a>
+  <a href="#notes">Notes</a>
+  <a href="#nas">Sauvegarde NAS</a>
+  <a href="#diagnostic">Diagnostic</a>
+  <a href="#raccourcis">Raccourcis</a>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════ DÉMARRAGE ═══════════════════════ -->
+<div class="section" id="demarrage">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-blue">🚀</div><h2 class="sec-title">Démarrage rapide</h2></div>
+  <p class="sec-desc">GP est un gestionnaire de projets local sans compte, sans cloud, sans abonnement. Conçu pour les Makers : Arduino, Raspberry Pi, impression 3D, électronique. Tes données restent sur ton PC et se sauvegardent automatiquement sur ton NAS.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><div class="step-title">Lancer le serveur</div><div class="step-desc">Double-cliquer sur <strong>start.bat</strong>. La fenêtre noire = serveur actif. Ne pas la fermer.</div></div></div>
+    <div class="step"><div class="step-num">2</div><div><div class="step-title">Ouvrir l'application</div><div class="step-desc">Le navigateur s'ouvre automatiquement sur <strong>http://localhost:8742</strong></div></div></div>
+    <div class="step"><div class="step-num">3</div><div><div class="step-title">Créer un projet</div><div class="step-desc">Clic sur <strong>+ Nouveau projet</strong> (vert, topbar) ou touche <kbd>N</kbd></div></div></div>
+    <div class="step"><div class="step-num">4</div><div><div class="step-title">Ajouter des tâches</div><div class="step-desc">Clic sur <strong>+ Tâche</strong> dans l'en-tête du projet ou touche <kbd>T</kbd></div></div></div>
+    <div class="step"><div class="step-num">5</div><div><div class="step-title">Tutoriel interactif</div><div class="step-desc">Clic sur <strong>🎯 Tutoriel</strong> dans la topbar — 9 étapes guidées avec spotlight</div></div></div>
+  </div>
+  <div class="callout callout-blue mt-18">
+    <div class="ci">📁</div>
+    <p><strong>Structure données :</strong> chaque projet a son dossier dans <strong>data/Nom du projet/</strong> contenant projet.json, taches.json, images/, stl/, cura/, docs/. Archives ZIP dans <strong>archives/</strong>. Sauvegarde NAS automatique dans <strong>\\NAS\GestionProjet\</strong>.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ INTERFACE ═══════════════════════ -->
+<div class="section" id="interface">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-purple">👁</div><h2 class="sec-title">Interface</h2></div>
+  <p class="sec-desc">L'interface se compose d'une sidebar de navigation, d'une topbar avec les outils et d'une zone principale.</p>
+  <div class="cards two">
+    <div class="card">
+      <div class="card-title">☰ Sidebar</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📊</span><div><strong>5 vues</strong> : Tableau de bord, Tableau, Kanban, Calendrier, Timeline</div></li>
+          <li><span class="ic">🔴</span><div><strong>Filtres statut</strong> : Tous, À faire, En cours, Terminés, Bloqués — avec compteurs</div></li>
+          <li><span class="ic">🔌</span><div><strong>Filtres type</strong> : Arduino/RPI, Logiciel, Mixte, Divers</div></li>
+          <li><span class="ic">📦</span><div><strong>Archives</strong> : afficher/masquer les projets archivés</div></li>
+          <li><span class="ic">🏷</span><div>Version <strong>v1.0.0</strong> affichée en bas de sidebar</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚙ Topbar</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">🔍</span><div><strong>Recherche</strong> — projets, tâches, tags en temps réel</div></li>
+          <li><span class="ic">⇅</span><div><strong>Tri</strong> — Manuel, Création, Deadline, Priorité, Nom</div></li>
+          <li><span class="ic">🎯</span><div><strong>Tutoriel</strong> — 9 étapes guidées (clignote au démarrage)</div></li>
+          <li><span class="ic">🔔</span><div><strong>Notifications</strong> — autoriser les rappels</div></li>
+          <li><span class="ic">🕐</span><div><strong>Historique</strong> — 5 versions, restauration</div></li>
+          <li><span class="ic">🎨</span><div><strong>Thème</strong> — 7 couleurs + mode sombre</div></li>
+          <li><span class="ic">📝</span><div><strong>Notes globales</strong> — panneau flottant</div></li>
+          <li><span class="ic">⚡</span><div><strong>Diagnostic</strong> — vérification cohérence</div></li>
+          <li><span class="ic">💾</span><div><strong>NAS</strong> — état sauvegarde + déclenchement manuel</div></li>
+          <li><span class="ic">📊</span><div><strong>Export Excel</strong> et <strong>PDF</strong> globaux</div></li>
+          <li><span class="ic">➕</span><div><strong>+ Nouveau projet</strong></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="cards two">
+    <div class="card">
+      <div class="card-title">🌙 Mode sombre + Thèmes</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">🌙</span><div>Toggle sombre/clair — sauvegardé automatiquement</div></li>
+          <li><span class="ic">🎨</span><div>7 pastilles couleur : Bleu, Violet, Vert, Rouge, Orange, Cyan, Gris</div></li>
+          <li><span class="ic">✅</span><div>Thèmes fonctionnent aussi en mode sombre</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌐 Mode hors-ligne</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">🟢</span><div>Point <strong>vert</strong> = serveur connecté</div></li>
+          <li><span class="ic">🔴</span><div>Point <strong>rouge</strong> = hors-ligne, cache localStorage actif</div></li>
+          <li><span class="ic">🔄</span><div>Synchronisation automatique au retour du serveur</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VUES ═══════════════════════ -->
+<div class="section" id="vues">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-blue">📋</div><h2 class="sec-title">Les 5 vues</h2></div>
+  <p class="sec-desc">Chaque vue offre une perspective différente sur tes projets. Navigation via la sidebar ou les onglets.</p>
+  <div class="cards three">
+    <div class="card"><div class="card-title">📋 Tableau <span class="badge badge-blue">B</span></div><div class="card-body">Vue principale. Projets + tâches en tableau. Colonnes : Tâche, Statut, Priorité, Deadline, Temps H/Min, Estimé, Passé. En-tête de projet collant avec bouton ▶ collapse.</div></div>
+    <div class="card"><div class="card-title">🗂 Kanban <span class="badge badge-blue">K</span></div><div class="card-body">4 colonnes : À faire, En cours, Terminé, Bloqué. Drag & drop projets entre colonnes.</div></div>
+    <div class="card"><div class="card-title">📅 Calendrier</div><div class="card-body">Vue mensuelle avec deadlines. Navigation mois par mois. Clic sur un événement pour ouvrir le projet.</div></div>
+    <div class="card"><div class="card-title">📈 Timeline / Gantt</div><div class="card-body">Barres horizontales par durée estimée. Ligne rouge = aujourd'hui. Nécessite date de début et deadline.</div></div>
+    <div class="card"><div class="card-title">📊 Dashboard <span class="badge badge-blue">D</span></div><div class="card-body">Statistiques globales + 5 graphiques : temps passé, statuts, types, retards, avancement par projet.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PROJETS ═══════════════════════ -->
+<div class="section" id="projets">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-blue">📁</div><h2 class="sec-title">Gestion des projets</h2></div>
+  <p class="sec-desc">Chaque projet est dans son propre dossier. Il peut contenir des tâches, fichiers, composants, budget, schéma de câblage et tags.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-title">✏ Champs d'un projet</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📛</span><div><strong>Nom</strong> — utilisé comme nom de dossier dans data/</div></li>
+          <li><span class="ic">📦</span><div><strong>Type</strong> — Arduino/RPI, Logiciel, Impression 3D, Mixte, Divers</div></li>
+          <li><span class="ic">🔴</span><div><strong>Statut</strong> — À faire, En cours, Terminé, Bloqué, En attente</div></li>
+          <li><span class="ic">🎯</span><div><strong>Priorité</strong> — Haute, Moyenne, Basse</div></li>
+          <li><span class="ic">📅</span><div><strong>Dates</strong> — Début et deadline</div></li>
+          <li><span class="ic">💶</span><div><strong>Budget</strong> — Estimé et réel en EUR</div></li>
+          <li><span class="ic">📄</span><div><strong>Description</strong> — notes, objectifs, liens</div></li>
+          <li><span class="ic">🏷</span><div><strong>Tags</strong> — impression3D, electronique, mecanique...</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⠿ Drag & drop projets <span class="new-tag">Nouveau</span></div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">⠿</span><div>Poignée <strong>⠿</strong> visible à gauche de chaque en-tête projet</div></li>
+          <li><span class="ic">🖱</span><div>Glisser pour <strong>réordonner</strong> les projets dans la vue Tableau</div></li>
+          <li><span class="ic">📋</span><div>Le tri passe automatiquement en <strong>"Tri : Manuel"</strong></div></li>
+          <li><span class="ic">💾</span><div>Ordre sauvegardé sur le disque immédiatement</div></li>
+          <li><span class="ic">🔄</span><div>Pour revenir au tri par date : sélectionner "Tri : Création" dans le dropdown</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">▶ Collapse ligne projet <span class="new-tag">Nouveau</span></div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">▶</span><div>Bouton <strong>▶</strong> dans la 1ère colonne de la ligne résumé du projet</div></li>
+          <li><span class="ic">👆</span><div>Clic → masque toutes les tâches du projet (gain de place)</div></li>
+          <li><span class="ic">▶</span><div>▶ horizontal = tâches masquées / ▶ tourné 90° = tâches visibles</div></li>
+          <li><span class="ic">💾</span><div>État sauvegardé dans localStorage entre les sessions</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📦 Archivage ZIP</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📦</span><div>Bouton 📦 dans l'en-tête → dossier complet zippé dans <strong>archives/</strong></div></li>
+          <li><span class="ic">📂</span><div>Le ZIP contient tout : JSON, images, STL, Cura, docs</div></li>
+          <li><span class="ic">👁</span><div>Section <strong>Archives</strong> sidebar pour voir les projets archivés</div></li>
+          <li><span class="ic">🔄</span><div><strong>Restaurer</strong> — recrée le dossier depuis le ZIP</div></li>
+          <li><span class="ic">✅</span><div>Sélection multiple + "Supprimer la sélection"</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="badge-row">
+    <span class="pill pill-gray">⚪ À faire</span>
+    <span class="pill pill-blue">🔵 En cours</span>
+    <span class="pill pill-green">🟢 Terminé</span>
+    <span class="pill pill-red">🔴 Bloqué</span>
+    <span class="pill pill-orange">🟡 En attente</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TÂCHES ═══════════════════════ -->
+<div class="section" id="taches">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-green">✅</div><h2 class="sec-title">Gestion des tâches</h2></div>
+  <p class="sec-desc">Les tâches ont 2 niveaux de sous-tâches. Le temps se saisit directement en heures et minutes. Les tâches terminées descendent automatiquement en bas.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-title">📋 Champs d'une tâche</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">🔴</span><div><strong>Statut</strong> — clic direct sur la pill dans le tableau</div></li>
+          <li><span class="ic">🎯</span><div><strong>Priorité</strong> — Haute, Moyenne, Basse</div></li>
+          <li><span class="ic">📅</span><div><strong>Début / Deadline</strong></div></li>
+          <li><span class="ic">⏱</span><div><strong>Estimation</strong> — format libre : 2h 30min, 45min...</div></li>
+          <li><span class="ic">🔔</span><div><strong>Rappel</strong> — notification Windows à date/heure précise</div></li>
+          <li><span class="ic">📝</span><div><strong>Notes</strong> — icône 📝 dans le tableau si une note existe</div></li>
+          <li><span class="ic">🏷</span><div><strong>Tags</strong> — dans la modale détail</div></li>
+          <li><span class="ic">📎</span><div><strong>Pièces jointes</strong> — images base64 avec lightbox</div></li>
+          <li><span class="ic">💬</span><div><strong>Commentaires</strong> — horodatés, éditables, Ctrl+Entrée</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🕐 Saisie du temps H/Min</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">🕐</span><div>Colonne <strong>TEMPS</strong> : deux champs <strong>H</strong> et <strong>Min</strong> saisissables directement dans le tableau</div></li>
+          <li><span class="ic">⏱</span><div>Colonne <strong>PASSÉ</strong> : total calculé (tâche + toutes ses sous-tâches)</div></li>
+          <li><span class="ic">📊</span><div>Total visible dans la barre du bas et le Dashboard</div></li>
+          <li><span class="ic">📁</span><div>La ligne projet affiche la somme de toutes ses tâches</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">▶ Collapse sous-tâches <span class="new-tag">Nouveau</span></div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">▶</span><div>Bouton <strong>▶</strong> à gauche du nom de chaque tâche ayant des étapes</div></li>
+          <li><span class="ic">👆</span><div>Clic → masque/affiche les sous-tâches de cette tâche</div></li>
+          <li><span class="ic">🔄</span><div>▶ horizontal = sous-tâches masquées / tourné = visibles</div></li>
+          <li><span class="ic">💡</span><div>Utile pour les tâches avec beaucoup d'étapes</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📑 Sous-tâches (2 niveaux)</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">➕</span><div>Survol tâche → bouton <strong>+ Étape</strong></div></li>
+          <li><span class="ic">✅</span><div>Cocher la parente coche toutes les sous-tâches</div></li>
+          <li><span class="ic">🔴</span><div>Toutes sous-tâches terminées → parente terminée automatiquement</div></li>
+          <li><span class="ic">⬇</span><div>Les tâches terminées <strong>descendent automatiquement</strong> en bas</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ FICHIERS ═══════════════════════ -->
+<div class="section" id="fichiers">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-orange">📁</div><h2 class="sec-title">Gestionnaire de fichiers</h2></div>
+  <p class="sec-desc">Chaque projet stocke ses fichiers physiquement dans 4 sous-dossiers. Le drag & drop trie automatiquement par extension.</p>
+  <div class="cards two">
+    <div class="card">
+      <div class="card-title">📁 Les 4 dossiers</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📷</span><div><strong>images/</strong> — .jpg .png .gif .webp .svg</div></li>
+          <li><span class="ic">🖨</span><div><strong>stl/</strong> — .stl .obj .3mf .step .stp</div></li>
+          <li><span class="ic">⚙</span><div><strong>cura/</strong> — .gcode .curaproject .cura</div></li>
+          <li><span class="ic">📄</span><div><strong>docs/</strong> — .pdf .txt .docx .xlsx .ino .py .zip...</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⬆ Upload auto-trié</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📁</span><div>Bouton 📁 dans l'en-tête du projet</div></li>
+          <li><span class="ic">⬆</span><div>Glisser-déposer les fichiers sur la zone pointillée</div></li>
+          <li><span class="ic">✅</span><div>Extension détectée → <strong>bon dossier automatiquement</strong></div></li>
+          <li><span class="ic">📷</span><div>Images : miniatures cliquables (lightbox)</div></li>
+          <li><span class="ic">⬇</span><div>Bouton ⬇ télécharger, 🗑 supprimer</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="callout callout-green">
+    <div class="ci">💡</div>
+    <p><strong>Accès direct :</strong> Tu peux copier des fichiers directement dans <strong>data/Nom du projet/images/</strong> depuis l'Explorateur Windows — ils apparaîtront automatiquement.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ COMPOSANTS ═══════════════════════ -->
+<div class="section" id="composants">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-green">🔧</div><h2 class="sec-title">Liste de composants</h2></div>
+  <p class="sec-desc">Chaque projet peut avoir une liste de composants/matériel avec quantité, fournisseur, prix unitaire et lien. Total calculé automatiquement.</p>
+  <div class="cards two">
+    <div class="card">
+      <div class="card-title">🔧 Accéder aux composants</div>
+      <div class="card-body">Cliquer sur le bouton 🔧 dans l'en-tête du projet. Un compteur s'affiche quand des composants sont définis.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Colonnes disponibles</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📛</span><div><strong>Composant</strong> — ex: Arduino Mega 2560</div></li>
+          <li><span class="ic">🔢</span><div><strong>Quantité</strong></div></li>
+          <li><span class="ic">🏪</span><div><strong>Fournisseur</strong> — AliExpress, Amazon...</div></li>
+          <li><span class="ic">💶</span><div><strong>Prix unitaire</strong> (€)</div></li>
+          <li><span class="ic">📊</span><div><strong>Total ligne</strong> — calculé auto (qté × prix)</div></li>
+          <li><span class="ic">🔗</span><div><strong>Lien URL</strong> — vers le produit</div></li>
+          <li><span class="ic">📝</span><div><strong>Remarque</strong> — notes libres</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NOTES ═══════════════════════ -->
+<div class="section" id="notes">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-purple">📝</div><h2 class="sec-title">Notes</h2></div>
+  <p class="sec-desc">Deux types de notes : globales au logiciel et spécifiques à chaque projet. Panneau flottant déplaçable et redimensionnable.</p>
+  <div class="cards two">
+    <div class="card">
+      <div class="card-title">📝 Notes globales</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📝</span><div>Bouton <strong>📝</strong> dans la topbar</div></li>
+          <li><span class="ic">💾</span><div>Sauvegardées dans le <strong>localStorage</strong> du navigateur</div></li>
+          <li><span class="ic">💡</span><div>Idéal pour les notes générales, bugs, idées</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📝 Notes par projet</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📝</span><div>Bouton <strong>📝</strong> dans l'en-tête de chaque projet</div></li>
+          <li><span class="ic">💾</span><div>Sauvegardées dans le <strong>projet.json</strong></div></li>
+          <li><span class="ic">📦</span><div>Archivées avec le projet</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card mt-12">
+    <div class="card-title">🖼 Le panneau flottant</div>
+    <div class="card-body">
+      <ul class="flist">
+        <li><span class="ic">↔</span><div>Panneau <strong>déplaçable</strong> par drag sur l'en-tête</div></li>
+        <li><span class="ic">↕</span><div>Panneau <strong>redimensionnable</strong> par drag sur le bord</div></li>
+        <li><span class="ic">_</span><div>Bouton <strong>_</strong> minimiser, <strong>×</strong> fermer</div></li>
+        <li><span class="ic">⌨</span><div><strong>Ctrl+Entrée</strong> pour ajouter une note rapidement</div></li>
+        <li><span class="ic">📅</span><div>Chaque note est horodatée</div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NAS ═══════════════════════ -->
+<div class="section" id="nas">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-green">💾</div><h2 class="sec-title">Sauvegarde NAS automatique <span class="new-tag">Nouveau</span></h2></div>
+  <p class="sec-desc">GP sauvegarde automatiquement tes données sur ton NAS Synology après chaque modification. Aucune configuration nécessaire — tout est automatique.</p>
+  <div class="cards two">
+    <div class="card">
+      <div class="card-title">💾 Indicateur topbar</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">💾</span><div><strong>💾 NAS</strong> — état initial</div></li>
+          <li><span class="ic">🔄</span><div><strong>🔄 NAS...</strong> — sauvegarde en cours (thread séparé)</div></li>
+          <li><span class="ic">✅</span><div><strong>✅ NAS</strong> — succès (survol = heure de la dernière sauvegarde)</div></li>
+          <li><span class="ic">❌</span><div><strong>❌ NAS</strong> — erreur (NAS injoignable, réseau coupé...)</div></li>
+          <li><span class="ic">👆</span><div>Clic sur le bouton = <strong>sauvegarde manuelle immédiate</strong></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚙ Configuration</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">📄</span><div>Fichier <strong>backup_config.json</strong> dans le dossier du projet</div></li>
+          <li><span class="ic">🔒</span><div>Jamais envoyé sur GitHub (sécurité mot de passe)</div></li>
+          <li><span class="ic">📂</span><div>Copie <strong>data/</strong> et <strong>archives/</strong> vers le NAS</div></li>
+          <li><span class="ic">⚡</span><div>Non bloquant — tourne en arrière-plan</div></li>
+          <li><span class="ic">🔄</span><div>Vérification statut toutes les 60 secondes</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="callout callout-orange">
+    <div class="ci">⚠</div>
+    <p><strong>NAS injoignable ?</strong> Si l'icône ❌ s'affiche, vérifie que le NAS est allumé et accessible sur le réseau. La sauvegarde se relancera automatiquement à la prochaine modification.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ DIAGNOSTIC ═══════════════════════ -->
+<div class="section" id="diagnostic">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-yellow">⚡</div><h2 class="sec-title">Diagnostic de cohérence</h2></div>
+  <p class="sec-desc">Le diagnostic analyse tous les projets actifs et signale les incohérences. Un clic sur une alerte ouvre directement la modale pour corriger.</p>
+  <div class="cards three">
+    <div class="card card-diag-red">
+      <div class="card-title card-title-red">❌ Erreurs critiques</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">❌</span><div>Projet "Terminé" mais des tâches encore ouvertes</div></li>
+          <li><span class="ic">❌</span><div>Tâche terminée mais des sous-tâches non terminées</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card card-diag-orange">
+      <div class="card-title card-title-orange">⚠ Alertes</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">⚠</span><div>Projet sans aucune tâche</div></li>
+          <li><span class="ic">⚠</span><div>Tâche(s) en retard</div></li>
+          <li><span class="ic">⚠</span><div>Budget dépassé</div></li>
+          <li><span class="ic">⚠</span><div>Temps passé &gt; estimation +20%</div></li>
+          <li><span class="ic">⚠</span><div>Projet bloqué sans description</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card card-diag-blue">
+      <div class="card-title card-title-blue">ℹ Informations</div>
+      <div class="card-body">
+        <ul class="flist">
+          <li><span class="ic">ℹ</span><div>Tâches sans deadline</div></li>
+          <li><span class="ic">ℹ</span><div>Tâches sans estimation de temps</div></li>
+          <li><span class="ic">ℹ</span><div>Composants sans prix</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="callout callout-blue">
+    <div class="ci">👆</div>
+    <p><strong>Navigation directe :</strong> Cliquer sur une alerte ferme le diagnostic et ouvre la modale correspondante. Les projets/tâches "En attente" sont exclus des alertes.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ RACCOURCIS ═══════════════════════ -->
+<div class="section" id="raccourcis">
+  <div class="sec-hdr"><div class="sec-icon sec-icon-blue">⌨</div><h2 class="sec-title">Raccourcis clavier</h2></div>
+  <p class="sec-desc">Actifs quand le curseur n'est pas dans un champ de saisie. Appuyer sur <kbd>?</kbd> dans l'appli pour afficher la liste.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th class="th-w120">Touche</th><th>Action</th><th>Détails</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>N</kbd></td><td>Nouveau projet</td><td class="td-muted">Ouvre la modale création</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Nouvelle tâche</td><td class="td-muted">Dans le projet courant</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Vue Tableau</td><td class="td-muted">Board principal</td></tr>
+        <tr><td><kbd>K</kbd></td><td>Vue Kanban</td><td class="td-muted">Colonnes glissables</td></tr>
+        <tr><td><kbd>D</kbd></td><td>Dashboard</td><td class="td-muted">Statistiques globales</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Aide raccourcis</td><td class="td-muted">Popup dans l'appli</td></tr>
+        <tr><td><kbd>Échap</kbd></td><td>Fermer</td><td class="td-muted">Ferme toute modale ouverte</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mt-16">
+    <div class="card-title">💡 Workflow recommandé</div>
+    <div class="card-body">
+      <ul class="flist">
+        <li><span class="ic">1️⃣</span><div>Créer le projet avec type, priorité, deadline, budget</div></li>
+        <li><span class="ic">2️⃣</span><div>Uploader les fichiers STL, images, Cura, docs</div></li>
+        <li><span class="ic">3️⃣</span><div>Ajouter les composants avec prix et liens fournisseurs</div></li>
+        <li><span class="ic">4️⃣</span><div>Décomposer en tâches puis en étapes</div></li>
+        <li><span class="ic">5️⃣</span><div>Saisir le temps passé en H/Min par tâche</div></li>
+        <li><span class="ic">6️⃣</span><div>Lancer ⚡ Diagnostic régulièrement</div></li>
+        <li><span class="ic">7️⃣</span><div>Vérifier l'icône 💾 NAS pour confirmer la sauvegarde</div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  <div>GP Gestionnaire de Projets v1.0.0 &mdash; Philippe lpmaker-be &mdash; 2026</div>
+  <div><a href="https://github.com/lpmaker-be/gestion-projets" target="_blank">GitHub</a> &nbsp;|&nbsp; <a href="http://localhost:8742">← Retour à l'appli</a></div>
+</div>
+
+<script>
+const sections = document.querySelectorAll('.section');
+const navLinks  = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+});
+navLinks.forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Build artifacts
+build/
+dist/
+installer/
+*.spec.bak
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environnement virtuel dedie
+venv/
+
+# Config locale de l'outil de previsualisation Claude Code
+.claude/
+
+# Runtime data (local uniquement)
+data/
+archives/
+historique.json
+settings.json
+tuto.txt
+projets.json
+projets.json.backup
+
+# Logs
+*.log
+warn-*.txt
+xref-*.html
+
+installe/build/
+installe/dist/
+
+backup_config.json

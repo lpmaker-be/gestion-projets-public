@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GP - Gestionnaire de Projets v1.0.0</title>
+
+    <!-- Police Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles de l'application -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SIDEBAR — navigation latérale
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+        <div class="logo-icon" onclick="toggleSidebar()" title="Reduire/Agrandir la sidebar">GP</div>
+        <span class="logo-text">Mes Projets</span>
+        <button onclick="toggleSidebar()" class="sb-collapse-btn" title="Reduire">&#9776;</button>
+    </div>
+
+    <!-- Navigation par vue -->
+    <div class="sb-section">
+        <div class="sb-label">Vues</div>
+        <button class="sb-item" onclick="goView('dashboard', this)" title="Tableau de bord">📊 <span class="sb-txt">Tableau de bord</span></button>
+        <button class="sb-item active" onclick="goView('board', this)" title="Tableau">📋 <span class="sb-txt">Tableau</span></button>
+        <button class="sb-item" onclick="goView('kanban', this)" title="Kanban">🗂 <span class="sb-txt">Kanban</span></button>
+        <button class="sb-item" onclick="goView('calendar', this)" title="Calendrier">📅 <span class="sb-txt">Calendrier</span></button>
+        <button class="sb-item" onclick="goView('gantt', this)" title="Timeline">📈 <span class="sb-txt">Timeline</span></button>
+    </div>
+
+    <!-- Filtres par statut -->
+    <div class="sb-section">
+        <div class="sb-label">Statut</div>
+        <button class="sb-item" onclick="setSideFilter('all', this)" title="Tous les projets">
+            <span class="sb-dot sb-dot-all"></span>
+            <span class="sb-txt">Tous</span>
+            <span class="sb-count" id="sc-all">0</span>
+        </button>
+        <button class="sb-item" onclick="setSideFilter('todo', this)" title="À faire">
+            <span class="sb-dot sb-dot-todo"></span>
+            <span class="sb-txt">À faire</span>
+            <span class="sb-count" id="sc-todo">0</span>
+        </button>
+        <button class="sb-item" onclick="setSideFilter('prog', this)" title="En cours">
+            <span class="sb-dot sb-dot-prog"></span>
+            <span class="sb-txt">En cours</span>
+            <span class="sb-count" id="sc-prog">0</span>
+        </button>
+        <button class="sb-item" onclick="setSideFilter('done', this)" title="Terminés">
+            <span class="sb-dot sb-dot-done"></span>
+            <span class="sb-txt">Terminés</span>
+            <span class="sb-count" id="sc-done">0</span>
+        </button>
+        <button class="sb-item" onclick="setSideFilter('block', this)" title="Bloqués">
+            <span class="sb-dot sb-dot-block"></span>
+            <span class="sb-txt">Bloqués</span>
+            <span class="sb-count" id="sc-block">0</span>
+        </button>
+    </div>
+
+    <!-- Filtres par type de projet -->
+    <div class="sb-section">
+        <div class="sb-label">Type</div>
+        <button class="sb-item" onclick="setSideType('arduino', this)" title="Arduino / RPI">🔌 <span class="sb-txt">Arduino / RPI</span></button>
+        <button class="sb-item" onclick="setSideType('software', this)" title="Logiciel">💻 <span class="sb-txt">Logiciel</span></button>
+        <button class="sb-item" onclick="setSideType('mixed', this)" title="Mixte">⚙️ <span class="sb-txt">Mixte</span></button>
+        <button class="sb-item" onclick="setSideType('divers', this)" title="Divers">📦 <span class="sb-txt">Divers</span></button>
+    </div>
+
+    <div class="sb-section">
+        <div class="sb-label">Archives</div>
+        <button class="sb-item" id="sb-archived" onclick="toggleShowArchived(this)" title="Archives">🗄 <span class="sb-txt">Archives (<span id="sc-archived">0</span>)</span></button>
+    </div>
+
+    <!-- Pied de sidebar : version + chemin données -->
+    <div class="sb-footer">
+        <div class="app-version-badge" id="app-version-badge">v1.0.0</div>
+        <div class="sb-footer-text" id="sb-data-path">💾 data/</div>
+    </div>
+
+</aside>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     ZONE PRINCIPALE
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="main">
+
+    <!-- ── Barre du haut ─────────────────────────────────────────────────── -->
+    <div class="topbar">
+        <div class="topbar-title" id="topbar-title">Tableau</div>
+
+        <div class="topbar-actions">
+
+            <!-- Fermer l'application et le serveur -->
+            <button class="btn btn-secondary btn-sm btn-icon-sm btn-shutdown" onclick="shutdownServer()" title="Fermer l'application">&#9211;</button>
+
+            <!-- Recherche textuelle -->
+            <div class="search-wrap">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="search" placeholder="Rechercher..."
+                       oninput="onGlobalSearch(this.value)"
+                       onfocus="onGlobalSearch(this.value)"
+                       autocomplete="off">
+                <div id="search-popup" class="search-popup"></div>
+            </div>
+            <!-- Filtre par type -->
+            <select class="btn btn-secondary btn-sm" id="filter-type" onchange="renderAll()">
+                <option value="">Tous types</option>
+                <option value="arduino">Arduino/RPI</option>
+                <option value="software">Logiciel</option>
+                <option value="mixed">Mixte</option>
+                    <option value="divers">Divers</option>
+            </select>
+
+            <!-- Tri -->
+            <select class="btn btn-secondary btn-sm" id="sort-by" onchange="renderAll()">
+                <option value="manual">Tri : Manuel</option>
+                <option value="created">Tri : Création</option>
+                <option value="deadline">Tri : Deadline</option>
+                <option value="priority">Tri : Priorité</option>
+                <option value="name">Tri : Nom A-Z</option>
+            </select>
+
+            <!-- Indicateur sauvegarde NAS -->
+            <button class="btn btn-secondary btn-sm nas-backup-btn" id="nas-backup-btn"
+                    onclick="triggerNasBackup()" title="Sauvegarder sur NAS maintenant">
+                <span id="nas-backup-icon">💾</span>
+                <span id="nas-backup-text">NAS</span>
+            </button>
+
+            <!-- Bouton nouveau projet -->
+            <button class="btn btn-secondary btn-sm btn-help" onclick="toggleHelp()" title="Raccourcis clavier (?)">?</button>
+            <button class="btn btn-secondary btn-sm btn-icon-pad" onclick="window.open('aide.html','_blank')" title="Documentation">&#128214; Aide</button>
+            <span id="online-indicator" class="online-indicator" title="Serveur connecte"></span>
+            <button class="btn btn-secondary btn-sm btn-icon-sm" onclick="openThemePicker()" title="Theme de couleur">&#127912;</button>
+            <button class="dark-toggle" id="dark-toggle-btn" onclick="toggleDark()" title="Mode sombre/clair"></button>
+            <button class="btn btn-secondary btn-sm btn-icon-sm" onclick="enableNotifications()" title="Activer les rappels">&#128276;</button>
+            <button class="btn btn-secondary btn-sm btn-icon-pad" onclick="openHistory()" title="Historique des versions">&#128336;</button>
+            <button class="btn btn-secondary btn-sm btn-icon-pad" onclick="printView()" title="Imprimer la vue actuelle">&#128424;</button>
+            <button class="btn btn-secondary btn-sm btn-icon-sm" onclick="openGlobalNotes()" title="Notes globales">&#128221;</button>
+            <button class="btn btn-secondary btn-sm btn-excel" onclick="exportExcel(null)" title="Exporter tous les projets en Excel">&#128202; Excel</button>
+            <button class="btn btn-secondary btn-sm btn-pdf-export" onclick="exportPDF(null)" title="Exporter tous les projets en PDF">&#128196; PDF</button>
+            <button class="btn btn-primary btn-sm" onclick="openProjectModal()">+ Nouveau projet</button>
+        </div>
+    </div>
+
+    <!-- ── Onglets de vue ─────────────────────────────────────────────────── -->
+    <div class="view-tabs">
+        <button class="view-tab"        onclick="setView('dashboard', this)">📊 Dashboard</button>
+        <button class="view-tab active" onclick="setView('board',     this)">📋 <span class="sb-txt">Tableau</span></button>
+        <button class="view-tab"        onclick="setView('kanban',    this)">🗂 <span class="sb-txt">Kanban</span></button>
+        <button class="view-tab"        onclick="setView('calendar',  this)">📅 <span class="sb-txt">Calendrier</span></button>
+        <button class="view-tab"        onclick="setView('gantt',     this)">📈 <span class="sb-txt">Timeline</span></button>
+    </div>
+
+    <!-- ── Barre de filtres rapides ───────────────────────────────────────── -->
+    <div class="filter-bar">
+        <span class="filter-label">Priorité :</span>
+        <button class="filter-chip active" id="fp-all"  onclick="togglePrioFilter('all')">Toutes</button>
+        <button class="filter-chip"        id="fp-high" onclick="togglePrioFilter('high')">🔴 Haute</button>
+        <button class="filter-chip"        id="fp-med"  onclick="togglePrioFilter('med')">🟡 Moyenne</button>
+        <button class="filter-chip"        id="fp-low"  onclick="togglePrioFilter('low')">🟢 Basse</button>
+
+        <span class="filter-label-spaced">Afficher :</span>
+        <button class="filter-chip active" id="show-done" onclick="toggleShowDone()">✅ Terminées</button>
+    </div>
+
+    <!-- ── Zone de contenu — rendu dynamique par app.js ─────────────────── -->
+    <div class="content" id="content"></div>
+
+    <!-- ── Barre de résumé en bas ─────────────────────────────────────────── -->
+    <div class="summary-bar" id="summary-bar"></div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     MODAL — Création / Modification d'un projet
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-project">
+    <div class="modal">
+
+        <div class="modal-hdr">
+            <h2 id="modal-proj-title">Nouveau projet</h2>
+            <button class="modal-x" onclick="closeModal('modal-project')">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="frow">
+                <label>Nom du projet</label>
+                <input id="f-name" type="text" placeholder="Ex : Capteur température salon">
+            </div>
+
+            <div class="grid2">
+                <div class="frow">
+                    <label>Type</label>
+                    <select id="f-type">
+                        <option value="arduino">Arduino / Raspberry Pi</option>
+                        <option value="software">Logiciel</option>
+                        <option value="mixed">Mixte</option>
+                    <option value="divers">Divers</option>
+                    </select>
+                </div>
+                <div class="frow">
+                    <label>Statut</label>
+                    <select id="f-status">
+                        <option value="todo">À faire</option>
+                        <option value="prog">En cours</option>
+                        <option value="done">Terminé</option>
+                        <option value="block">Bloqué</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid3">
+                <div class="frow">
+                    <label>Priorité</label>
+                    <select id="f-priority">
+                        <option value="high">🔴 Haute</option>
+                        <option value="med" selected>🟡 Moyenne</option>
+                        <option value="low">🟢 Basse</option>
+                    </select>
+                </div>
+                <div class="frow">
+                    <label>Début</label>
+                    <input id="f-start" type="date">
+                </div>
+                <div class="frow">
+                    <label>Deadline</label>
+                    <input id="f-deadline" type="date">
+                </div>
+            </div>
+
+            <div class="frow">
+                <label>Composants / Matériel</label>
+                <input id="f-components" type="text" placeholder="Ex : Arduino Uno, DHT22, capteur HC-SR04...">
+            </div>
+
+            <div class="frow">
+                <label>Description / Notes</label>
+                <textarea id="f-desc" placeholder="Objectifs, liens utiles, schema..."></textarea>
+            </div>
+            <div class="grid2">
+                <div class="frow">
+                    <label>Budget estime (EUR)</label>
+                    <input id="f-budget-est" type="number" min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="frow">
+                    <label>Budget reel (EUR)</label>
+                    <input id="f-budget-real" type="number" min="0" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+            <div class="frow">
+                <label>Schema de cablage (URL ou chemin local)</label>
+                <div class="field-row-flex">
+                    <input id="f-schema" type="text" placeholder="Ex: https://... ou chemin local" class="flex-1">
+                    <input id="f-schema-file" type="file" accept="image/*,.pdf,.fzz,.kicad_sch" class="hidden-file-input" onchange="pickSchemaFile(this)">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('f-schema-file').click()">&#128193; Parcourir</button>
+                </div>
+                <div id="f-schema-preview" class="mt-8"></div>
+            </div>
+            <div class="frow">
+                <label>Liens avec d'autres projets</label>
+                <div id="f-links-wrap" class="links-wrap"></div>
+                <div class="field-row-flex-wrap">
+                    <select id="f-link-proj" class="select-inline">
+                        <option value="">-- Choisir un projet --</option>
+                    </select>
+                    <select id="f-link-type" class="select-inline-auto">
+                        <option value="dep">Depend de</option>
+                        <option value="ref">Reference</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addProjectLink()">+ Lier</button>
+                </div>
+            </div>
+            <div class="frow">
+                <label>Tags</label>
+                <div id="f-tags-wrap" class="tags-wrap mb-6"></div>
+                <div class="field-row-flex-wrap">
+                    <input id="f-tag-input" type="text" placeholder="Ajouter un tag..." list="f-tag-dl"
+                           class="tag-input-field">
+                    <datalist id="f-tag-dl"></datalist>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addTagFromProjectModal()">+ Tag</button>
+                </div>
+                <div id="f-tag-suggestions" class="tag-suggestions-wrap"></div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-project')">Annuler</button>
+            <button class="btn btn-primary btn-sm"   onclick="saveProject()">💾 Sauvegarder</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     MODAL — Création / Modification d'une tâche
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-task">
+    <div class="modal">
+
+        <div class="modal-hdr">
+            <h2 id="modal-task-title">Nouvelle tâche</h2>
+            <button class="modal-x" onclick="closeModal('modal-task')">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="frow">
+                <label>Titre</label>
+                <input id="t-name" type="text" placeholder="Ex : Câbler le DHT22, écrire le code I2C...">
+            </div>
+
+            <div class="grid3">
+                <div class="frow">
+                    <label>Priorité</label>
+                    <select id="t-priority">
+                        <option value="high">🔴 Haute</option>
+                        <option value="med" selected>🟡 Moyenne</option>
+                        <option value="low">🟢 Basse</option>
+                    </select>
+                </div>
+                <div class="frow">
+                    <label>Début</label>
+                    <input id="t-start" type="date">
+                </div>
+                <div class="frow">
+                    <label>Deadline</label>
+                    <input id="t-deadline" type="date">
+                </div>
+            </div>
+
+            <div class="grid2">
+                <div class="frow">
+                    <label>Estimation (heures)</label>
+                    <input id="t-estimate" type="number" min="0" step="0.5" placeholder="ex : 2.5">
+                </div>
+                <div class="frow">
+                    <label>Tache parente (optionnel)</label>
+                    <select id="t-depends">
+                        <option value="">-- Aucune (tache independante) --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="frow">
+                <label>Rappel (date et heure)</label>
+                <input id="t-reminder" type="datetime-local">
+            </div>
+            <div class="frow">
+                <label>Notes</label>
+                <textarea id="t-note" placeholder="Détails techniques, références, liens..."></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-task')">Annuler</button>
+            <button class="btn btn-primary btn-sm"   onclick="saveTask()">+ Ajouter</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     MODAL — Détail d'une tâche (lecture + actions)
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-detail">
+    <div class="modal modal-w580">
+
+        <div class="modal-hdr">
+            <h2 id="det-title" class="det-title-hdr"></h2>
+            <button class="modal-x" onclick="closeModal('modal-detail')">✕</button>
+        </div>
+
+        <!-- Contenu injecté dynamiquement par openTaskDetail() dans app.js -->
+        <div class="modal-body" id="det-body"></div>
+
+        <div class="modal-footer">
+            <button class="btn btn-sm btn-danger-outline" id="det-del">
+                🗑 Supprimer
+            </button>
+            <button class="btn btn-secondary btn-sm" id="det-edit">✏️ Modifier</button>
+            <button class="btn btn-primary btn-sm"   onclick="closeModal('modal-detail')">Fermer</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     TOAST — notification temporaire (bas d'écran)
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<!-- MODAL SOUS-TACHE -->
+<div class="modal-overlay" id="modal-subtask">
+    <div class="modal modal-w460">
+        <div class="modal-hdr">
+            <h2 id="modal-sub-title">Nouvelle etape</h2>
+            <button class="modal-x" onclick="closeModal('modal-subtask')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <div class="frow">
+                <label>Titre de l'etape</label>
+                <input id="sub-name" type="text" placeholder="Ex : Imprimer la piece, Souder le circuit...">
+            </div>
+            <div class="grid3">
+                <div class="frow">
+                    <label>Priorite</label>
+                    <select id="sub-priority">
+                        <option value="high">Haute</option>
+                        <option value="med" selected>Moyenne</option>
+                        <option value="low">Basse</option>
+                    </select>
+                </div>
+                <div class="frow">
+                    <label>Deadline</label>
+                    <input id="sub-deadline" type="date">
+                </div>
+                <div class="frow">
+                    <label>Estimation (h)</label>
+                    <input id="sub-estimate" type="number" min="0" step="0.5" placeholder="ex: 1.5">
+                </div>
+            </div>
+            <div class="frow">
+                <label>Notes</label>
+                <textarea id="sub-note" placeholder="Details, references..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-subtask')">Annuler</button>
+            <button class="btn btn-primary btn-sm" onclick="saveSubtask()">+ Ajouter</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL AIDE RACCOURCIS -->
+<div class="modal-overlay" id="modal-help">
+    <div class="modal modal-w400">
+        <div class="modal-hdr">
+            <h2>Raccourcis clavier</h2>
+            <button class="modal-x" onclick="closeModal('modal-help')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <table class="help-table">
+                <thead>
+                    <tr class="tr-border-thick">
+                        <th class="th-help">Touche</th>
+                        <th class="th-help">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="tr-border">
+                        <td class="td-kbd"><kbd>N</kbd></td>
+                        <td class="td-help">Nouveau projet</td>
+                    </tr>
+                    <tr class="tr-border">
+                        <td class="td-kbd"><kbd>T</kbd></td>
+                        <td class="td-help" id="help-t-label">Nouvelle tache</td>
+                    </tr>
+                    <tr class="tr-border">
+                        <td class="td-kbd"><kbd>D</kbd></td>
+                        <td class="td-help">Vue Dashboard</td>
+                    </tr>
+                    <tr class="tr-border">
+                        <td class="td-kbd"><kbd>B</kbd></td>
+                        <td class="td-help">Vue Tableau (Board)</td>
+                    </tr>
+                    <tr class="tr-border">
+                        <td class="td-kbd"><kbd>K</kbd></td>
+                        <td class="td-help">Vue Kanban</td>
+                    </tr>
+                    <tr>
+                        <td class="td-kbd"><kbd>Echap</kbd></td>
+                        <td class="td-help">Fermer la fenetre</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary btn-sm" onclick="closeModal('modal-help')">OK</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL COMPOSANTS -->
+<div class="modal-overlay" id="modal-components">
+    <div class="modal modal-w780">
+        <div class="modal-hdr">
+            <h2 id="comp-title">Composants</h2>
+            <button class="modal-x" onclick="closeModal('modal-components')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <div class="tbl-wrap">
+                <table class="comp-table" id="comp-table">
+                    <thead>
+                        <tr>
+                            <th class="comp-col-name">Composant</th>
+                            <th class="comp-col-qty">Qte</th>
+                            <th class="comp-col-supplier">Fournisseur</th>
+                            <th class="comp-col-price">Prix unit.</th>
+                            <th class="comp-col-url">Lien URL</th>
+                            <th class="comp-col-del"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="comp-tbody"></tbody>
+                </table>
+            </div>
+            <div class="comp-total" id="comp-total"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="addComponentRow()">+ Ajouter</button>
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-components')">Fermer</button>
+            <button class="btn btn-primary btn-sm" onclick="saveComponents()">Sauvegarder</button>
+        </div>
+    </div>
+</div>
+
+<!-- LIGHTBOX IMAGE -->
+<div class="lightbox" id="modal-lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&#x2715;</button>
+    <img id="lightbox-img" src="" alt="Schema" onclick="event.stopPropagation()">
+</div>
+
+<!-- MODAL CONFIRMATION -->
+<div class="modal-overlay" id="modal-confirm">
+    <div class="modal confirm-modal">
+        <div class="modal-hdr">
+            <h2>Confirmation</h2>
+            <button class="modal-x" onclick="closeModal('modal-confirm')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <div class="confirm-icon">&#x26A0;&#xFE0F;</div>
+            <div class="confirm-msg" id="confirm-msg"></div>
+            <div class="confirm-sub" id="confirm-sub"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-confirm')">Annuler</button>
+            <button class="btn btn-sm btn-danger-solid" id="confirm-ok-btn">Supprimer</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL HISTORIQUE -->
+<div class="modal-overlay" id="modal-history">
+    <div class="modal modal-w560">
+        <div class="modal-hdr">
+            <h2>&#128336; Historique des versions</h2>
+            <button class="modal-x" onclick="closeModal('modal-history')">&#x2715;</button>
+        </div>
+        <div class="modal-body hist-body-scroll" id="hist-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-history')">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THEME -->
+<div class="modal-overlay" id="modal-theme">
+    <div class="modal modal-w380">
+        <div class="modal-hdr">
+            <h2>&#127912; Theme de couleur</h2>
+            <button class="modal-x" onclick="closeModal('modal-theme')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <p class="theme-desc">Choisir la couleur principale de l'interface :</p>
+            <div class="theme-picker">
+                <div class="theme-swatch" data-theme="blue"    title="Bleu (defaut)" onclick="applyTheme('blue')"></div>
+                <div class="theme-swatch" data-theme="purple"  title="Violet"        onclick="applyTheme('purple')"></div>
+                <div class="theme-swatch" data-theme="green"   title="Vert"          onclick="applyTheme('green')"></div>
+                <div class="theme-swatch" data-theme="red"     title="Rouge"         onclick="applyTheme('red')"></div>
+                <div class="theme-swatch" data-theme="orange"  title="Orange"        onclick="applyTheme('orange')"></div>
+                <div class="theme-swatch" data-theme="cyan"    title="Cyan"          onclick="applyTheme('cyan')"></div>
+                <div class="theme-swatch" data-theme="gray"    title="Gris"          onclick="applyTheme('gray')"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary btn-sm" onclick="closeModal('modal-theme')">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL FICHIERS -->
+<div class="modal-overlay" id="modal-files">
+    <div class="modal modal-w600">
+        <div class="modal-hdr">
+            <h2>&#128193; Fichiers — <span id="files-proj-name" class="files-proj-name-label"></span></h2>
+            <button class="modal-x" onclick="closeModal('modal-files')">&#x2715;</button>
+        </div>
+        <div class="modal-body">
+            <div class="files-tabs">
+                <div class="files-tab active" data-dir="images" onclick="switchFilesDir('images')">&#128247; Images</div>
+                <div class="files-tab" data-dir="stl" onclick="switchFilesDir('stl')">&#128684; STL</div>
+                <div class="files-tab" data-dir="cura" onclick="switchFilesDir('cura')">&#9881; Cura</div>
+                <div class="files-tab" data-dir="docs" onclick="switchFilesDir('docs')">&#128196; Docs</div>
+            </div>
+            <label class="file-upload-zone" for="file-upload-input">
+                <div class="upload-icon">&#8679;</div>
+                <div class="upload-hint">Cliquer ou glisser-deposer des fichiers</div>
+                <input type="file" id="file-upload-input" multiple class="hidden-file-input" onchange="uploadFiles(this)">
+            </label>
+            <div id="files-list"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-files')">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- BACKDROP NOTES -->
+<div id="notes-backdrop" class="notes-backdrop" onclick="closeNotesPopup()"></div>
+<!-- POPUP NOTES FLOTTANT -->
+<div id="notes-popup" class="notes-popup-window">
+    <div class="notes-popup-hdr">
+        <span class="notes-popup-title">&#128221; <span id="np-title">Notes</span></span>
+        <button class="notes-popup-close" onclick="closeNotesPopup()">&#x2715;</button>
+    </div>
+    <div id="np-list" class="notes-popup-list"></div>
+    <div class="notes-popup-footer">
+        <textarea id="np-input" placeholder="Nouvelle note... (Ctrl+Entree)" rows="3" class="notes-popup-input"></textarea>
+        <div class="notes-popup-btnrow">
+            <button class="notes-popup-add" onclick="addNotePanel()">+ Ajouter</button>
+            <button class="notes-popup-cancel" onclick="cancelNotesPopup()">Annuler</button>
+            <button class="notes-popup-ok" onclick="okNotesPopup()">OK</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- Script principal de l'application -->
+    <script src="theme.js"></script>
+    <script src="morphdom.min.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
