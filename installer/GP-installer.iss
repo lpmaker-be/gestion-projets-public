@@ -23,7 +23,7 @@ OutputBaseFilename=GP-Setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayIcon={app}\favicon.svg
+UninstallDisplayIcon={app}\favicon.ico
 
 [Languages]
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
@@ -39,12 +39,13 @@ Source: "..\morphdom.min.js"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\aide.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\presentation.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\favicon.svg"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\favicon.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\requirements.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\start.bat"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\favicon.ico"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\favicon.ico"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\venv"
@@ -109,6 +110,7 @@ var
   DownloadedFile: String;
   ResultCode: Integer;
   Answer: Integer;
+  Progress: TOutputProgressWizardPage;
 begin
   Result := True;
 
@@ -119,7 +121,8 @@ begin
   Answer := MsgBox(
     'Python n''est pas detecte sur cette machine.' + #13#10 +
     'Il est necessaire pour faire fonctionner Gestionnaire de Projets.' + #13#10#13#10 +
-    'Voulez-vous que l''installateur telecharge et installe Python 3.11 maintenant ?',
+    'Voulez-vous que l''installateur telecharge et installe Python 3.11 maintenant ?' + #13#10#13#10 +
+    '(Une fenetre de progression s''affichera pendant l''operation, qui peut prendre 1 a 2 minutes.)',
     mbConfirmation, MB_YESNO);
 
   if Answer <> IDYES then
@@ -131,33 +134,46 @@ begin
     Exit;
   end;
 
-  DownloadedFile := ExpandConstant('{tmp}\python-installer.exe');
+  // Fenetre de progression visible : sans elle, le telechargement + installation
+  // de Python peut prendre 30 a 90 secondes sans aucun retour visuel, ce qui
+  // donne l'impression que l'installateur est plante.
+  Progress := CreateOutputProgressPage('Installation de Python', 'Merci de patienter...');
+  Progress.Show;
   try
-    DownloadTemporaryFile(PythonDownloadURL, 'python-installer.exe', PythonDownloadSHA256, nil);
-  except
-    MsgBox('Le telechargement de Python a echoue, ou le fichier telecharge ne correspond' + #13#10 +
-      'pas a celui attendu (verification d''integrite echouee).' + #13#10 +
-      'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
-      mbError, MB_OK);
-    Result := False;
-    Exit;
-  end;
+    Progress.SetText('Telechargement de Python 3.11 (environ 25 Mo)...', '');
+    DownloadedFile := ExpandConstant('{tmp}\python-installer.exe');
+    try
+      DownloadTemporaryFile(PythonDownloadURL, 'python-installer.exe', PythonDownloadSHA256, nil);
+    except
+      MsgBox('Le telechargement de Python a echoue, ou le fichier telecharge ne correspond' + #13#10 +
+        'pas a celui attendu (verification d''integrite echouee).' + #13#10 +
+        'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
+        mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
 
-  if not Exec(DownloadedFile, '/quiet InstallAllUsers=0 PrependPath=1 Include_test=0',
-     '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
-  begin
-    MsgBox('Impossible de lancer l''installateur Python.', mbError, MB_OK);
-    Result := False;
-    Exit;
-  end;
+    Progress.SetText('Installation de Python en cours (peut prendre une minute)...', '');
+    if not Exec(DownloadedFile, '/quiet InstallAllUsers=0 PrependPath=1 Include_test=0',
+       '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
+    begin
+      MsgBox('Impossible de lancer l''installateur Python.', mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
 
-  if ResultCode <> 0 then
-  begin
-    MsgBox('L''installation de Python a echoue (code ' + IntToStr(ResultCode) + ').' + #13#10 +
-      'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
-      mbError, MB_OK);
-    Result := False;
-    Exit;
+    if ResultCode <> 0 then
+    begin
+      MsgBox('L''installation de Python a echoue (code ' + IntToStr(ResultCode) + ').' + #13#10 +
+        'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
+        mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
+
+    Progress.SetText('Verification de l''installation...', '');
+  finally
+    Progress.Hide;
   end;
 
   // Le registre est mis a jour immediatement par l'installateur Python
