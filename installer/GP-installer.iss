@@ -67,6 +67,16 @@ const
 var
   PythonExePath: String;
   NeedsPythonInstall: Boolean;
+  DownloadProgressPage: TOutputProgressWizardPage;
+
+// Rappel invoque periodiquement par DownloadTemporaryFile pour afficher
+// une vraie barre de progression pendant le telechargement de Python.
+function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
+begin
+  if ProgressMax <> 0 then
+    DownloadProgressPage.SetProgress(Progress, ProgressMax);
+  Result := True;
+end;
 
 // Detection robuste via le registre Windows (fiable, contrairement a "python
 // --version" qui peut etre piege par l'alias App Execution du Windows Store)
@@ -146,18 +156,18 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   DownloadedFile: String;
   ResultCode: Integer;
-  Progress: TOutputProgressWizardPage;
 begin
   if (CurStep <> ssInstall) or (not NeedsPythonInstall) then
     Exit;
 
-  Progress := CreateOutputProgressPage('Installation de Python', 'Merci de patienter...');
-  Progress.Show;
+  DownloadProgressPage := CreateOutputProgressPage('Installation de Python', 'Merci de patienter...');
+  DownloadProgressPage.Show;
   try
-    Progress.SetText('Telechargement de Python 3.11 (environ 25 Mo)...', '');
+    DownloadProgressPage.SetText('Telechargement de Python 3.11 (environ 25 Mo)...', '');
+    DownloadProgressPage.SetProgress(0, 100);
     DownloadedFile := ExpandConstant('{tmp}\python-installer.exe');
     try
-      DownloadTemporaryFile(PythonDownloadURL, 'python-installer.exe', PythonDownloadSHA256, nil);
+      DownloadTemporaryFile(PythonDownloadURL, 'python-installer.exe', PythonDownloadSHA256, @OnDownloadProgress);
     except
       MsgBox('Le telechargement de Python a echoue, ou le fichier telecharge ne correspond' + #13#10 +
         'pas a celui attendu (verification d''integrite echouee).' + #13#10 +
@@ -166,7 +176,8 @@ begin
       Abort;
     end;
 
-    Progress.SetText('Installation de Python en cours (peut prendre une minute)...', '');
+    DownloadProgressPage.SetProgress(100, 100);
+    DownloadProgressPage.SetText('Installation de Python en cours (peut prendre une minute)...', '');
     if not Exec(DownloadedFile, '/quiet InstallAllUsers=0 PrependPath=1 Include_test=0',
        '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
     begin
@@ -182,9 +193,9 @@ begin
       Abort;
     end;
 
-    Progress.SetText('Verification de l''installation...', '');
+    DownloadProgressPage.SetText('Verification de l''installation...', '');
   finally
-    Progress.Hide;
+    DownloadProgressPage.Hide;
   end;
 
   // Le registre est mis a jour immediatement par l'installateur Python
