@@ -29,13 +29,19 @@ Application web locale inspirée de Monday.com pour gérer des projets Arduino, 
 
 ## Tests automatisés
 
-Le backend (`server.py`) est couvert par une suite de tests unitaires et d'intégration (`test_server.py`) : sanitisation des noms de fichiers/dossiers, lecture/écriture JSON, sauvegarde/chargement des projets, et vérification du CORS (Origin) et de la protection anti path-traversal via de vraies requêtes HTTP sur un port de test dédié.
+**Backend** (`server.py`) — suite de tests unitaires et d'intégration (`test_server.py`) : sanitisation des noms de fichiers/dossiers, lecture/écriture JSON, sauvegarde/chargement des projets, et vérification du CORS (Origin) et de la protection anti path-traversal via de vraies requêtes HTTP sur un port de test dédié.
 
 ```
 venv\Scripts\python.exe -m unittest test_server -v
 ```
 
-Ces tests n'utilisent jamais vos données réelles : ils redirigent temporairement le stockage vers un dossier temporaire.
+**Frontend** (`app.js`) — tests des fonctions pures (`test_app.js`) : échappement HTML/JS anti-XSS (avec un test de non-régression direct sur la faille corrigée), formatage du temps, libellés de statut, surlignage de recherche.
+
+```
+node test_app.js
+```
+
+Aucune dépendance externe requise pour ces deux suites. Elles n'utilisent jamais vos données réelles : le stockage est redirigé vers un dossier temporaire (backend), et le frontend est chargé avec un navigateur factice minimal (frontend).
 
 ## Structure
 

@@ -58,6 +58,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Lancer {#MyAppName}"; Flags: po
 [Code]
 const
   PythonDownloadURL = 'https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe';
+  // SHA256 officiel de python-3.11.9-amd64.exe, verifie par calcul direct
+  // sur le fichier telecharge depuis python.org (integrite anti-alteration)
+  PythonDownloadSHA256 = '5ee42c4eee1e6b4464bb23722f90b45303f79442df63083f05322f1785f5fdde';
 
 var
   PythonExePath: String;
@@ -130,9 +133,10 @@ begin
 
   DownloadedFile := ExpandConstant('{tmp}\python-installer.exe');
   try
-    DownloadTemporaryFile(PythonDownloadURL, 'python-installer.exe', '', nil);
+    DownloadTemporaryFile(PythonDownloadURL, 'python-installer.exe', PythonDownloadSHA256, nil);
   except
-    MsgBox('Le telechargement de Python a echoue (verifiez votre connexion internet).' + #13#10 +
+    MsgBox('Le telechargement de Python a echoue, ou le fichier telecharge ne correspond' + #13#10 +
+      'pas a celui attendu (verification d''integrite echouee).' + #13#10 +
       'Installez Python manuellement depuis https://www.python.org puis relancez cet installateur.',
       mbError, MB_OK);
     Result := False;
